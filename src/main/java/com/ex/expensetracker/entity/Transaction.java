@@ -4,6 +4,7 @@ import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,12 +17,15 @@ import java.time.LocalDateTime;
 public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    long transactionId;
-    String description;
-    BigDecimal amount;
-    LocalDate transactiondate;
-    LocalDate creation;
+    private Long transactionId;
+    @Column(nullable = false)
+    private String description;
+    @Column(precision = 19, scale = 4)
+    private BigDecimal amount;
+    private LocalDate transactionDate;
+    @Column(nullable = false, updatable = false)
+    @CreatedDate
+    private LocalDate creation;
     @Enumerated(value = EnumType.STRING )
-    TransactionType type;
-
+    private TransactionType type;
 }
