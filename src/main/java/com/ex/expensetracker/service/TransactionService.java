@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -27,18 +28,45 @@ public class TransactionService {
 //       userTransactions.add(newTransaction);
 //       return newTransaction;
 //    }
-    public Transaction addTransaction(long userId, Transaction newTransaction) {
+//    public Transaction addTransaction(long userId, Transaction newTransaction) {
+//        User user = userRepository.findById(userId).orElseThrow(() -> new UserException("User Not Found"));
+//        newTransaction.setUser(user);
+//
+//        return transactionRepository.save(newTransaction);
+//    }
+    public TransactionResponseDTO addTransaction(long userId, TransactionRequestDTO transactionRequestDTO) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserException("User Not Found"));
-        newTransaction.setUser(user);
-
-        return transactionRepository.save(newTransaction);
+        Transaction transaction = new Transaction();
+        transaction.setAmount(transactionRequestDTO.getAmount());
+        transaction.setDescription(transactionRequestDTO.getDescription());
+        transaction.setType(transactionRequestDTO.getType());
+        transaction.setTransactionDate(transactionRequestDTO.getTransactionDate());
+        transaction.setUser(user);
+        transactionRepository.save(transaction);
+        TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
+        transactionResponseDTO.setTransactionId(transaction.getTransactionId());
+        transactionResponseDTO.setAmount(transaction.getAmount());
+        transactionResponseDTO.setDescription(transaction.getDescription());
+        transactionResponseDTO.setType(transaction.getType());
+        transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        return transactionResponseDTO;
     }
 
-    public Transaction findTransactionById(long transactionId, long userId) {
-//        User user = userRepository.findById(userId).orElseThrow(() -> new UserException("User Not Found"));
+//    public Transaction findTransactionById(long transactionId, long userId) {
+//        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+//        validateOwnership(transaction, userId);
+//        return transaction;
+//    }
+    public TransactionResponseDTO findTransactionById(long transactionId, long userId) {
         Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
         validateOwnership(transaction, userId);
-        return transaction;
+        TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
+        transactionResponseDTO.setTransactionId(transaction.getTransactionId());
+        transactionResponseDTO.setAmount(transaction.getAmount());
+        transactionResponseDTO.setDescription(transaction.getDescription());
+        transactionResponseDTO.setType(transaction.getType());
+        transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        return transactionResponseDTO;
     }
 
     private void validateOwnership(Transaction transaction, long userId) {
@@ -85,7 +113,6 @@ public TransactionResponseDTO updateTransaction(long transactionId, long userId,
     if (transactionRequestDTO.getTransactionDate() != null) {
         transaction.setTransactionDate(transactionRequestDTO.getTransactionDate());
     }
-    transactionResponseDTO.setAmount(transaction.getAmount());
     transactionResponseDTO.setTransactionId(transaction.getTransactionId());
     transactionResponseDTO.setAmount(transaction.getAmount());
     transactionResponseDTO.setDescription(transaction.getDescription());
@@ -103,9 +130,26 @@ public TransactionResponseDTO updateTransaction(long transactionId, long userId,
     }
 
 
-    public List<Transaction> getAllTransaction(long userId) {
-       User user= userRepository.findById(userId).orElseThrow(()->new UserException("User Not Found"));
+//    public List<Transaction> getAllTransaction(long userId) {
+//       User user= userRepository.findById(userId).orElseThrow(()->new UserException("User Not Found"));
+//
 //     List<Transaction> findByUser_UserId(long userId);
-       return user.getTransactions();
+//       return user.getTransactions();
+//    }
+    public List<TransactionResponseDTO> getAllTransaction(long userId) {
+        User user= userRepository.findById(userId).orElseThrow(()->new UserException("User Not Found"));
+
+        List<Transaction> transactions = user.getTransactions();
+        List<TransactionResponseDTO> transactionResponseDTOS = new ArrayList<>();
+        for(Transaction t: transactions){
+            TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
+            transactionResponseDTO.setTransactionId(t.getTransactionId());
+            transactionResponseDTO.setAmount(t.getAmount());
+            transactionResponseDTO.setDescription(t.getDescription());
+            transactionResponseDTO.setType(t.getType());
+            transactionResponseDTO.setTransactionDate(t.getTransactionDate());
+            transactionResponseDTOS.add(transactionResponseDTO);
+        }
+        return transactionResponseDTOS;
     }
 }
