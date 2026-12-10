@@ -1,6 +1,7 @@
 package com.ex.expensetracker.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.PastOrPresent;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,14 @@ public class Transaction {
     private String description;
     @Column(precision = 19, scale = 4)
     private BigDecimal amount;
+    @PastOrPresent
     private LocalDate transactionDate;
     @Column(nullable = false, updatable = false)
+    @PrePersist
+    public void onCreate() {
+        this.creation = LocalDate.now();
+    }
+    @PastOrPresent
     @CreatedDate
     private LocalDate creation;
     @Enumerated(value = EnumType.STRING )
