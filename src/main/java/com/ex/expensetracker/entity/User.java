@@ -18,7 +18,7 @@ public class User {
     private long name;
     private long email;
     private long password;
-    @OneToMany
+    @OneToMany(mappedBy = "user")
     private List<Transaction> transactions;
 
 }

@@ -30,4 +30,7 @@ public class Transaction {
     private LocalDate creation;
     @Enumerated(value = EnumType.STRING )
     private TransactionType type;
+    @ManyToOne
+    @JoinColumn(name = "userId")
+    private User user;
 }
