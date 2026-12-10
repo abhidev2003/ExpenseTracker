@@ -8,10 +8,7 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-@NoArgsConstructor
 
-@AllArgsConstructor
-@RequiredArgsConstructor
 public class TransactionRequestDTO {
     private BigDecimal amount;
     private String description;

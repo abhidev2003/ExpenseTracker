@@ -1,4 +1,4 @@
-package com.ex.expensetracker.service;
+package com.ex.expensetracker.dao;
 
 import com.ex.expensetracker.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;

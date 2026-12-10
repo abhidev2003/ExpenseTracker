@@ -1,7 +1,9 @@
 package com.ex.expensetracker.service;
 
 import com.ex.expensetracker.dao.TransactionRepository;
+import com.ex.expensetracker.dao.UserRepository;
 import com.ex.expensetracker.dto.TransactionRequestDTO;
+import com.ex.expensetracker.dto.TransactionResponseDTO;
 import com.ex.expensetracker.entity.Transaction;
 import com.ex.expensetracker.entity.User;
 import com.ex.expensetracker.exception.TransactionException;
@@ -45,25 +47,52 @@ public class TransactionService {
         }
     }
 
-    @Transactional
-    public Transaction updateTransaction(long transactionId, long userId, Transaction updatedTransaction) {
-        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
-        validateOwnership(transaction, userId);
-        if (updatedTransaction.getAmount() != null) {
-            transaction.setAmount(updatedTransaction.getAmount());
-        }
+//    @Transactional
+//    public Transaction updateTransaction(long transactionId, long userId, Transaction updatedTransaction) {
+//        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+//        validateOwnership(transaction, userId);
+//        if (updatedTransaction.getAmount() != null) {
+//            transaction.setAmount(updatedTransaction.getAmount());
+//        }
+//
+//        if (updatedTransaction.getDescription() != null) {
+//            transaction.setDescription(updatedTransaction.getDescription());
+//        }
+//        if (updatedTransaction.getType() != null) {
+//            transaction.setType(updatedTransaction.getType());
+//        }
+//        if (updatedTransaction.getTransactionDate() != null) {
+//            transaction.setTransactionDate(updatedTransaction.getTransactionDate());
+//        }
+//        return transaction;
+//    }
+@Transactional
+public TransactionResponseDTO updateTransaction(long transactionId, long userId, TransactionRequestDTO transactionRequestDTO) {
+    TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
 
-        if (updatedTransaction.getDescription() != null) {
-            transaction.setDescription(updatedTransaction.getDescription());
-        }
-        if (updatedTransaction.getType() != null) {
-            transaction.setType(updatedTransaction.getType());
-        }
-        if (updatedTransaction.getTransactionDate() != null) {
-            transaction.setTransactionDate(updatedTransaction.getTransactionDate());
-        }
-        return transaction;
+    Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+    validateOwnership(transaction, userId);
+    if (transactionRequestDTO.getAmount() != null) {
+        transaction.setAmount(transactionRequestDTO.getAmount());
     }
+
+    if (transactionRequestDTO.getDescription() != null) {
+        transaction.setDescription(transactionRequestDTO.getDescription());
+    }
+    if (transactionRequestDTO.getType() != null) {
+        transaction.setType(transactionRequestDTO.getType());
+    }
+    if (transactionRequestDTO.getTransactionDate() != null) {
+        transaction.setTransactionDate(transactionRequestDTO.getTransactionDate());
+    }
+    transactionResponseDTO.setAmount(transaction.getAmount());
+    transactionResponseDTO.setTransactionId(transaction.getTransactionId());
+    transactionResponseDTO.setAmount(transaction.getAmount());
+    transactionResponseDTO.setDescription(transaction.getDescription());
+    transactionResponseDTO.setType(transaction.getType());
+    transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+    return transactionResponseDTO;
+}
 
     @Transactional
     public void deleteTransaction(long transactionId,long userId)
