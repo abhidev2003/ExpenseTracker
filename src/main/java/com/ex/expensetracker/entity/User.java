@@ -1,6 +1,7 @@
 package com.ex.expensetracker.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import lombok.*;
 
 import java.util.List;
@@ -15,9 +16,10 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long userId;
-    private long name;
-    private long email;
-    private long password;
+    private String name;
+    @Email
+    private String email;
+    private String password;
     @OneToMany(mappedBy = "user")
     private List<Transaction> transactions;
 

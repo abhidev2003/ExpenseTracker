@@ -1,59 +1,82 @@
 package com.ex.expensetracker.service;
 
 import com.ex.expensetracker.dao.TransactionRepository;
+import com.ex.expensetracker.dto.TransactionRequestDTO;
 import com.ex.expensetracker.entity.Transaction;
-import com.ex.expensetracker.exception.TransactionNotFoundException;
+import com.ex.expensetracker.entity.User;
+import com.ex.expensetracker.exception.TransactionException;
+import com.ex.expensetracker.exception.UserException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class TransactionService {
 
     private final TransactionRepository transactionRepository;
+    private final UserRepository userRepository;
 
-    public Transaction addTransaction(Transaction transaction){
-        return transactionRepository.save(transaction);
+    //    public Transaction addTransaction(long userId,Transaction newTransaction){
+//       User user= userRepository.findById(userId).orElseThrow(()->new UserException("User Not Found"));
+//       List <Transaction> userTransactions= user.getTransactions();
+//       userTransactions.add(newTransaction);
+//       return newTransaction;
+//    }
+    public Transaction addTransaction(long userId, Transaction newTransaction) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserException("User Not Found"));
+        newTransaction.setUser(user);
+
+        return transactionRepository.save(newTransaction);
     }
 
-    public Transaction findTransactionById(long id){
-        return transactionRepository.findById(id).orElseThrow(()-> new TransactionNotFoundException("Transaction Not Found"));
+    public Transaction findTransactionById(long transactionId, long userId) {
+//        User user = userRepository.findById(userId).orElseThrow(() -> new UserException("User Not Found"));
+        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+        validateOwnership(transaction, userId);
+        return transaction;
+    }
+
+    private void validateOwnership(Transaction transaction, long userId) {
+        if (transaction.getUser().getUserId() != userId) {
+            throw new UserException("User Id and Transaction does not match");
+        }
     }
 
     @Transactional
-    public Transaction updateTransaction(long id, Transaction updatedTransaction){
-        Transaction transaction =transactionRepository.findById(id).orElseThrow(()->new TransactionNotFoundException("Transaction Not Found"));
-        if(updatedTransaction.getAmount()!=null){
+    public Transaction updateTransaction(long transactionId, long userId, Transaction updatedTransaction) {
+        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+        validateOwnership(transaction, userId);
+        if (updatedTransaction.getAmount() != null) {
             transaction.setAmount(updatedTransaction.getAmount());
         }
 
-        if(updatedTransaction.getDescription()!=null) {
+        if (updatedTransaction.getDescription() != null) {
             transaction.setDescription(updatedTransaction.getDescription());
         }
-        if(updatedTransaction.getType()!=null) {
+        if (updatedTransaction.getType() != null) {
             transaction.setType(updatedTransaction.getType());
         }
-        if(updatedTransaction.getTransactionDate()!=null) {
+        if (updatedTransaction.getTransactionDate() != null) {
             transaction.setTransactionDate(updatedTransaction.getTransactionDate());
         }
         return transaction;
     }
+
     @Transactional
-    public void deleteTransaction(long id) {
-        Transaction transaction =transactionRepository.findById(id).orElseThrow(()->new TransactionNotFoundException("Transaction Not Found"));
+    public void deleteTransaction(long transactionId,long userId)
+    {
+        Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
+        validateOwnership(transaction, userId);
         transactionRepository.delete(transaction);
     }
 
 
-    public List<Transaction> getAllTransaction(){
-         List<Transaction> list= transactionRepository.findAll();
-         return list;
+    public List<Transaction> getAllTransaction(long userId) {
+       User user= userRepository.findById(userId).orElseThrow(()->new UserException("User Not Found"));
+//     List<Transaction> findByUser_UserId(long userId);
+       return user.getTransactions();
     }
-
 }
