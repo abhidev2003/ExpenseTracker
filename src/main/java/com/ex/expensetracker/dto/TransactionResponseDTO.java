@@ -1,6 +1,7 @@
 package com.ex.expensetracker.dto;
 
 
+import com.ex.expensetracker.entity.TransactionStatus;
 import com.ex.expensetracker.entity.TransactionType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -26,4 +27,6 @@ public class TransactionResponseDTO {
     private TransactionType type;
     @PastOrPresent
     private LocalDate transactionDate;
+    private TransactionStatus status;
+
 }

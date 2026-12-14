@@ -50,6 +50,8 @@ public class TransactionService {
         transactionResponseDTO.setDescription(transaction.getDescription());
         transactionResponseDTO.setType(transaction.getType());
         transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        transactionResponseDTO.setStatus(transaction.getStatus());
+
         return transactionResponseDTO;
     }
 
@@ -67,6 +69,7 @@ public class TransactionService {
         transactionResponseDTO.setDescription(transaction.getDescription());
         transactionResponseDTO.setType(transaction.getType());
         transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        transactionResponseDTO.setStatus(transaction.getStatus());
         return transactionResponseDTO;
     }
 
@@ -119,6 +122,8 @@ public TransactionResponseDTO updateTransaction(long transactionId, long userId,
     transactionResponseDTO.setDescription(transaction.getDescription());
     transactionResponseDTO.setType(transaction.getType());
     transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+    transactionResponseDTO.setStatus(transaction.getStatus());
+
     return transactionResponseDTO;
 }
 
@@ -149,26 +154,47 @@ public TransactionResponseDTO updateTransaction(long transactionId, long userId,
             transactionResponseDTO.setDescription(t.getDescription());
             transactionResponseDTO.setType(t.getType());
             transactionResponseDTO.setTransactionDate(t.getTransactionDate());
+            transactionResponseDTO.setStatus(t.getStatus());
+
             transactionResponseDTOS.add(transactionResponseDTO);
+
         }
         return transactionResponseDTOS;
     }
     @Transactional
-    public void completeTransaction(long transactionId,long userId){
+    public TransactionResponseDTO reopenTransaction(long transactionId,long userId){
 
-        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("User Not Validated"));
-        validateOwnership(transaction,userId);
-        if(transaction.getStatus()== TransactionStatus.UPCOMING){
-            transaction.setStatus(TransactionStatus.COMPLETED);
-        }
-    }
-    @Transactional
-    public void reopenTransaction(long transactionId,long userId){
-
-        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("User Not Validated"));
+        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("Transaction Not Found"));
         validateOwnership(transaction,userId);
         if(transaction.getStatus()== TransactionStatus.COMPLETED){
             transaction.setStatus(TransactionStatus.UPCOMING);
         }
+        TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
+        transactionResponseDTO.setTransactionId(transaction.getTransactionId());
+        transactionResponseDTO.setAmount(transaction.getAmount());
+        transactionResponseDTO.setDescription(transaction.getDescription());
+        transactionResponseDTO.setType(transaction.getType());
+        transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        transactionResponseDTO.setStatus(transaction.getStatus());
+
+        return transactionResponseDTO;
+    }
+    @Transactional
+    public TransactionResponseDTO completeTransaction(long transactionId,long userId){
+
+        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("Transaction Not Found"));
+        validateOwnership(transaction,userId);
+        if(transaction.getStatus()== TransactionStatus.UPCOMING){
+            transaction.setStatus(TransactionStatus.COMPLETED);
+        }
+        TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
+        transactionResponseDTO.setTransactionId(transaction.getTransactionId());
+        transactionResponseDTO.setAmount(transaction.getAmount());
+        transactionResponseDTO.setDescription(transaction.getDescription());
+        transactionResponseDTO.setType(transaction.getType());
+        transactionResponseDTO.setTransactionDate(transaction.getTransactionDate());
+        transactionResponseDTO.setStatus(transaction.getStatus());
+        return transactionResponseDTO;
+
     }
 }
