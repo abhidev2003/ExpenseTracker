@@ -28,7 +28,6 @@ public class Transaction {
     @Column(precision = 19, scale = 4)
     @Positive
     private BigDecimal amount;
-    @PastOrPresent
     private LocalDate transactionDate;
     @PrePersist
     public void onCreate() {

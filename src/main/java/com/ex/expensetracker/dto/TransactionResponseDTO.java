@@ -19,13 +19,10 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class TransactionResponseDTO {
     private Long transactionId;
-    @Positive
     private BigDecimal amount;
-    @NotBlank
-    @NotNull
+
     private String description;
     private TransactionType type;
-    @PastOrPresent
     private LocalDate transactionDate;
     private TransactionStatus status;
 
