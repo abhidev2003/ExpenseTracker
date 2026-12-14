@@ -17,14 +17,12 @@ import java.time.LocalDate;
 
 public class TransactionRequestDTO {
     @Positive
+    @NotNull
     private BigDecimal amount;
     @NotBlank
-    @NotNull
     private String description;
-
     @Enumerated(value = EnumType.STRING )
     private TransactionType type;
 
-    @Column(nullable = false, updatable = false)
     private LocalDate transactionDate;
 }

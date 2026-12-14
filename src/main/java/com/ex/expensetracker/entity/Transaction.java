@@ -24,7 +24,6 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long transactionId;
     @NotBlank
-    @NotNull
     private String description;
     @Column(precision = 19, scale = 4)
     @Positive

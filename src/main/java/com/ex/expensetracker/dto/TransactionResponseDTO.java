@@ -26,7 +26,6 @@ public class TransactionResponseDTO {
     @NotBlank
     @NotNull
     private String description;
-    @Enumerated(value = EnumType.STRING )
     private TransactionType type;
     @PastOrPresent
     private LocalDate transactionDate;
