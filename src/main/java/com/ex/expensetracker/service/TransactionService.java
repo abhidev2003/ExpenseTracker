@@ -5,6 +5,7 @@ import com.ex.expensetracker.dao.UserRepository;
 import com.ex.expensetracker.dto.TransactionRequestDTO;
 import com.ex.expensetracker.dto.TransactionResponseDTO;
 import com.ex.expensetracker.entity.Transaction;
+import com.ex.expensetracker.entity.TransactionStatus;
 import com.ex.expensetracker.entity.User;
 import com.ex.expensetracker.exception.TransactionException;
 import com.ex.expensetracker.exception.UserException;
@@ -151,5 +152,23 @@ public TransactionResponseDTO updateTransaction(long transactionId, long userId,
             transactionResponseDTOS.add(transactionResponseDTO);
         }
         return transactionResponseDTOS;
+    }
+    @Transactional
+    public void completeTransaction(long transactionId,long userId){
+
+        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("User Not Validated"));
+        validateOwnership(transaction,userId);
+        if(transaction.getStatus()== TransactionStatus.UPCOMING){
+            transaction.setStatus(TransactionStatus.COMPLETED);
+        }
+    }
+    @Transactional
+    public void reopenTransaction(long transactionId,long userId){
+
+        Transaction transaction= transactionRepository.findById(transactionId).orElseThrow(()->new TransactionException("User Not Validated"));
+        validateOwnership(transaction,userId);
+        if(transaction.getStatus()== TransactionStatus.COMPLETED){
+            transaction.setStatus(TransactionStatus.UPCOMING);
+        }
     }
 }

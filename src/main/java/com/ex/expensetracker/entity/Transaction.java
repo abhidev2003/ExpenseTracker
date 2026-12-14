@@ -33,6 +33,12 @@ public class Transaction {
     @PrePersist
     public void onCreate() {
         this.creation = LocalDate.now();
+        if(this.transactionDate!=null&&this.transactionDate.isAfter(LocalDate.now())){
+            this.status=TransactionStatus.UPCOMING;
+        }
+        else{
+            this.status=TransactionStatus.COMPLETED;
+        }
     }
     @Column(nullable = false, updatable = false)
     private LocalDate creation;
@@ -41,4 +47,6 @@ public class Transaction {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+    @Enumerated(EnumType.STRING)
+    private TransactionStatus status;
 }
