@@ -21,7 +21,6 @@ public class TransactionRequestDTO {
     private BigDecimal amount;
     @NotBlank
     private String description;
-    @Enumerated(value = EnumType.STRING )
     private TransactionType type;
 
     private LocalDate transactionDate;

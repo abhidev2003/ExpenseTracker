@@ -18,8 +18,6 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 public class TransactionResponseDTO {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long transactionId;
     @Positive
     private BigDecimal amount;
