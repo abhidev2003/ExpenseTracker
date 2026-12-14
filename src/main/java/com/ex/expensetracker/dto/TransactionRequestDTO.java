@@ -1,6 +1,9 @@
 package com.ex.expensetracker.dto;
 
 import com.ex.expensetracker.entity.TransactionType;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -18,7 +21,10 @@ public class TransactionRequestDTO {
     @NotBlank
     @NotNull
     private String description;
-    
+
+    @Enumerated(value = EnumType.STRING )
     private TransactionType type;
+
+    @Column(nullable = false, updatable = false)
     private LocalDate transactionDate;
 }
