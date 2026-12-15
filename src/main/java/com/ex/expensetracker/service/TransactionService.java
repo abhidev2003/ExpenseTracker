@@ -4,6 +4,7 @@ import com.ex.expensetracker.dao.TransactionRepository;
 import com.ex.expensetracker.dao.UserRepository;
 import com.ex.expensetracker.dto.TransactionRequestDTO;
 import com.ex.expensetracker.dto.TransactionResponseDTO;
+import com.ex.expensetracker.dto.TransactionUpdateDTO;
 import com.ex.expensetracker.entity.Transaction;
 import com.ex.expensetracker.entity.TransactionStatus;
 import com.ex.expensetracker.entity.User;
@@ -99,24 +100,34 @@ public class TransactionService {
 //        return transaction;
 //    }
 @Transactional
-public TransactionResponseDTO updateTransaction(long transactionId, long userId, TransactionRequestDTO transactionRequestDTO) {
+public TransactionResponseDTO updateTransaction(
+        long transactionId,
+        long userId,
+        TransactionUpdateDTO transactionUpdateDTO) {
+
+    Transaction transaction = transactionRepository.findById(transactionId)
+            .orElseThrow(() -> new TransactionException("Transaction Not Found"));
+
+    validateOwnership(transaction, userId);
+
+    if (transactionUpdateDTO.getAmount() != null) {
+        transaction.setAmount(transactionUpdateDTO.getAmount());
+    }
+
+    if (transactionUpdateDTO.getDescription() != null) {
+        transaction.setDescription(transactionUpdateDTO.getDescription());
+    }
+
+    if (transactionUpdateDTO.getType() != null) {
+        transaction.setType(transactionUpdateDTO.getType());
+    }
+
+    if (transactionUpdateDTO.getTransactionDate() != null) {
+        transaction.setTransactionDate(transactionUpdateDTO.getTransactionDate());
+    }
+
     TransactionResponseDTO transactionResponseDTO = new TransactionResponseDTO();
 
-    Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(() -> new TransactionException("Transaction Not Found"));
-    validateOwnership(transaction, userId);
-    if (transactionRequestDTO.getAmount() != null) {
-        transaction.setAmount(transactionRequestDTO.getAmount());
-    }
-
-    if (transactionRequestDTO.getDescription() != null) {
-        transaction.setDescription(transactionRequestDTO.getDescription());
-    }
-    if (transactionRequestDTO.getType() != null) {
-        transaction.setType(transactionRequestDTO.getType());
-    }
-    if (transactionRequestDTO.getTransactionDate() != null) {
-        transaction.setTransactionDate(transactionRequestDTO.getTransactionDate());
-    }
     transactionResponseDTO.setTransactionId(transaction.getTransactionId());
     transactionResponseDTO.setAmount(transaction.getAmount());
     transactionResponseDTO.setDescription(transaction.getDescription());
