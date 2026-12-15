@@ -11,5 +11,4 @@ public class UserResponseDTO {
     private Long userId;
     private String name;
     private String email;
-    private List<TransactionResponseDTO> transactions;
 }
